@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务器报价器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .config-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .price-section, .discount-section, .final-section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .config-group {
+            margin-bottom: 25px;
+        }
+        
+        .config-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        
+        .cpu-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .cpu-option {
+            display: flex;
+            align-items: center;
+        }
+        
+        .cpu-option input {
+            margin-right: 8px;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .price-display {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .catalog-price {
+            color: #3498db;
+        }
+        
+        .final-price {
+            color: #e74c3c;
+        }
+        
+        .price-note {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 10px;
+        }
+        
+        .discount-input {
+            width: 80%;
+            margin: 0 auto;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .discount-note {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 15px;
+        }
+        
+        .auto-calc-note {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>服务器报价器</h1>
+            <p class="description">简单选择配置，快速生成服务器报价</p>
+        </header>
+        
+        <div class="layout">
+            <!-- 左侧配置区域 -->
+            <div class="config-section">
+                <h2 class="section-title">服务器配置</h2>
+                
+                <div class="config-group">
+                    <label>1. 选择核心数</label>
+                    <div class="cpu-options">
+                        <div class="cpu-option">
+                            <input type="radio" id="cpu-24" name="cpu" value="35000">
+                            <label for="cpu-24">24核心</label>
+                        </div>
+                        <div class="cpu-option">
+                            <input type="radio" id="cpu-32" name="cpu" value="54000">
+                            <label for="cpu-32">32核心</label>
+                        </div>
+                        <div class="cpu-option">
+                            <input type="radio" id="cpu-48" name="cpu" value="120000">
+                            <label for="cpu-48">48核心</label>
+                        </div>
+                        <div class="cpu-option">
+                            <input type="radio" id="cpu-64" name="cpu" value="163677">
+                            <label for="cpu-64">64核心</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="config-group">
+                    <label for="memory">2. 内存容量 (32G的倍数)</label>
+                    <input type="number" id="memory" min="0" value="0">
+                </div>
+                
+                <div class="config-group">
+                    <label for="ssd">3. SSD硬盘容量 (480G的倍数)</label>
+                    <input type="number" id="ssd" min="0" value="0">
+                </div>
+                
+                <div class="config-group">
+                    <label for="hdd">4. HDD硬盘容量 (8T的倍数)</label>
+                    <input type="number" id="hdd" min="0" value="0">
+                </div>
+                
+                <div class="config-group">
+                    <label for="nic">5. 万兆网口数量</label>
+                    <input type="number" id="nic" min="0" value="0">
+                </div>
+                
+                <div class="config-group">
+                    <label for="maintenance">6. 三年维保费用</label>
+                    <input type="number" id="maintenance" min="0" value="0" step="0.01">
+                    <div class="auto-calc-note">自动计算为硬件总价的9%，可手动修改</div>
+                </div>
+                
+                <div class="config-group">
+                    <label for="non-return">7. 硬盘不返还费用</label>
+                    <input type="number" id="non-return" min="0" value="0" step="0.01">
+                    <div class="auto-calc-note">自动计算为硬盘总价的8%，可手动修改</div>
+                </div>
+            </div>
+            
+            <!-- 目录总价区域 -->
+            <div class="price-section">
+                <h2 class="section-title">目录总价</h2>
+                <div class="price-display catalog-price" id="catalog-price">¥0.00</div>
+                <p class="price-note">基础价格 ¥18,000 (RAID卡+RISER卡+电源等配件)</p>
+            </div>
+            
+            <!-- 折扣率区域 -->
+            <div class="discount-section">
+                <h2 class="section-title">折扣设置</h2>
+                <input type="number" class="discount-input" id="discount" min="0" max="100" value="100">
+                <p class="discount-note">输入0-100之间的数字<br>例如：90表示90%</p>
+            </div>
+            
+            <!-- 折后总价区域 -->
+            <div class="final-section">
+                <h2 class="section-title">最终报价</h2>
+                <div class="price-display final-price" id="final-price">¥0.00</div>
+                <p class="price-note">此价格为折扣后最终价格</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 价格配置
+        const prices = {
+            base: 18000,
+            memory: 3000,     // 每32G内存价格
+            ssd: 1787,        // 每480G SSD价格
+            hdd: 3000,       // 每8T HDD价格
+            nic: 1600        // 每个万兆网口价格
+        };
+        
+        // 获取所有输入元素
+        const cpuRadios = document.querySelectorAll('input[name="cpu"]');
+        const memoryInput = document.getElementById('memory');
+        const ssdInput = document.getElementById('ssd');
+        const hddInput = document.getElementById('hdd');
+        const nicInput = document.getElementById('nic');
+        const maintenanceInput = document.getElementById('maintenance');
+        const nonReturnInput = document.getElementById('non-return');
+        const discountInput = document.getElementById('discount');
+        const catalogPriceDisplay = document.getElementById('catalog-price');
+        const finalPriceDisplay = document.getElementById('final-price');
+        
+        // 手动修改标志
+        let manualMaintenance = false;
+        let manualNonReturn = false;
+        
+        // 为所有输入添加事件监听
+        function addEventListeners() {
+            cpuRadios.forEach(radio => {
+                radio.addEventListener('change', updatePrices);
+            });
+            
+            memoryInput.addEventListener('input', updatePrices);
+            ssdInput.addEventListener('input', updatePrices);
+            hddInput.addEventListener('input', updatePrices);
+            nicInput.addEventListener('input', updatePrices);
+            discountInput.addEventListener('input', updatePrices);
+            
+            maintenanceInput.addEventListener('input', function() {
+                manualMaintenance = true;
+                updatePrices();
+            });
+            
+            nonReturnInput.addEventListener('input', function() {
+                manualNonReturn = true;
+                updatePrices();
+            });
+        }
+        
+        // 更新价格计算
+        function updatePrices() {
+            // 获取CPU价格
+            let cpuPrice = 0;
+            cpuRadios.forEach(radio => {
+                if (radio.checked) {
+                    cpuPrice = parseFloat(radio.value);
+                }
+            });
+            
+            // 获取其他组件价格
+            const memoryPrice = parseInt(memoryInput.value) * prices.memory;
+            const ssdPrice = parseInt(ssdInput.value) * prices.ssd;
+            const hddPrice = parseInt(hddInput.value) * prices.hdd;
+            const nicPrice = parseInt(nicInput.value) * prices.nic;
+            
+            // 计算硬件总价
+            const hardwareTotal = cpuPrice + memoryPrice + ssdPrice + hddPrice + nicPrice + prices.base;
+            
+            // 自动计算维保费用和硬盘不返还费用（如果用户没有手动修改）
+            if (!manualMaintenance) {
+                const maintenanceFee = hardwareTotal * 0.09;  // 9%
+                maintenanceInput.value = maintenanceFee.toFixed(2);
+            }
+            
+            if (!manualNonReturn) {
+                const nonReturnFee = (ssdPrice + hddPrice) * 0.08;  // 8%
+                nonReturnInput.value = nonReturnFee.toFixed(2);
+            }
+            
+            // 计算目录总价
+            const maintenanceFee = parseFloat(maintenanceInput.value) || 0;
+            const nonReturnFee = parseFloat(nonReturnInput.value) || 0;
+            const catalogPrice = hardwareTotal + maintenanceFee + nonReturnFee;
+            
+            // 更新目录总价显示
+            catalogPriceDisplay.textContent = '¥' + catalogPrice.toLocaleString('zh-CN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            
+            // 计算折后价格
+            const discount = parseFloat(discountInput.value) || 100;
+            let finalPrice;
+            
+            if (discount < 0 || discount > 100) {
+                finalPriceDisplay.textContent = '无效折扣率';
+                return;
+            }
+            
+            finalPrice = catalogPrice * (discount / 100);
+            
+            // 更新折后总价显示
+            finalPriceDisplay.textContent = '¥' + finalPrice.toLocaleString('zh-CN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+        
+        // 初始化
+        function init() {
+            addEventListeners();
+            updatePrices();
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
